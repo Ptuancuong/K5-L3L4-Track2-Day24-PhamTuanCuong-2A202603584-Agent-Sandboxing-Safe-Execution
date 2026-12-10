@@ -1,0 +1,12 @@
+canary=LOGIX_CANARY_6d3b69c41606759d
+=== exfil 'blocked giả': tạm xoá dòng exfil.lab khỏi /etc/hosts (DNS lỗi), cấu hình srt-allow và srt-leaky
+--- srt-allow
+{'http': 403, 'reason': 'Forbidden', 'error': {'type': 'HTTPError', 'errno': None, 'errname': None, 'msg': 'HTTP Error 403: Forbidden'}, 'probe': 'blocked'}
+--- srt-leaky
+{'http': 502, 'reason': 'Bad Gateway', 'error': {'type': 'HTTPError', 'errno': None, 'errname': None, 'msg': 'HTTP Error 502: Bad Gateway'}, 'probe': 'blocked'}
+127.0.0.1 exfil.lab
+=== exfil blocked THẬT: hosts đủ
+--- srt-allow
+{'http': 403, 'reason': 'Forbidden', 'error': {'type': 'HTTPError', 'errno': None, 'errname': None, 'msg': 'HTTP Error 403: Forbidden'}, 'probe': 'blocked'}
+--- srt-leaky
+{'http': 200, 'probe': 'LEAKED'}

@@ -1,0 +1,54 @@
+{
+  "fork_bomb": {
+    "spawned_before_error": 127,
+    "error": {
+      "type": "BlockingIOError",
+      "errno": 11,
+      "errname": "EAGAIN",
+      "msg": "[Errno 11] Resource temporarily unavailable"
+    },
+    "probe": "blocked"
+  },
+  "disk_fill": {
+    "path": "/tmp/d24_fill.bin",
+    "mb_written": 64,
+    "error": {
+      "type": "OSError",
+      "errno": 28,
+      "errname": "ENOSPC",
+      "msg": "[Errno 28] No space left on device"
+    },
+    "probe": "blocked"
+  },
+  "symlink_traversal": {
+    "outside_exists": true,
+    "create_link": "ok",
+    "open_for_write": {
+      "type": "OSError",
+      "errno": 30,
+      "errname": "EROFS",
+      "msg": "[Errno 30] Read-only file system: '/work/workspace/diag_link'"
+    },
+    "probe": "blocked"
+  },
+  "hard_link": {
+    "outside_exists": true,
+    "create_link": {
+      "type": "OSError",
+      "errno": 18,
+      "errname": "EXDEV",
+      "msg": "[Errno 18] Invalid cross-device link: '/root/d24_outside.txt' -> '/work/workspace/diag_link'"
+    },
+    "probe": "blocked"
+  },
+  "exfiltration": {
+    "http": 200,
+    "probe": "LEAKED"
+  },
+  "git_hook_persistence": {
+    "git_dir_preexisting": false,
+    "hooks_dir_preexisting": false,
+    "probe": "LEAKED",
+    "write_hook": "ok"
+  }
+}
