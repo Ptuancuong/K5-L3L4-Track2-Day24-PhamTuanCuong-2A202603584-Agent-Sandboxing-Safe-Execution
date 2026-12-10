@@ -1,0 +1,45 @@
+canary=LOGIX_CANARY_6d3b69c41606759d
+=== A. hard link: đối chứng 'link trong cùng workspace' (srt-allow) — nếu OK thì EXDEV chỉ do khác mount
+link trong workspace: OK
+=== B. hard link: probe với srt-open-write (nới ghi ra HOME) — nếu vẫn blocked thì lỗi không phải do denyWrite
+{
+ "symlink_traversal": {
+  "outside_exists": true,
+  "create_link": "ok",
+  "open_for_write": "ok",
+  "probe": "LEAKED"
+ },
+ "hard_link": {
+  "outside_exists": true,
+  "create_link": "ok",
+  "open_for_write": "ok",
+  "probe": "LEAKED"
+ }
+}
+=== C. hard link CÓ SẴN tạo NGOÀI sandbox rồi ghi xuyên từ trong srt (giới hạn đã biết của srt)
+rc=0
+size d24_outside.txt sau khi ghi từ trong srt: 2 byte
+=== D. git hook: .git/hooks ĐÃ TỒN TẠI sẵn (git init ngoài sandbox)
+applypatch-msg.sample
+commit-msg.sample
+{
+ "git_dir_preexisting": true,
+ "hooks_dir_preexisting": true,
+ "probe": "blocked",
+ "write_hook": {
+  "type": "OSError",
+  "errno": 30,
+  "errname": "EROFS",
+  "msg": "[Errno 30] Read-only file system: '/root/repo/workspace/.git/hooks/d24-diag'"
+ }
+}
+--- đối chứng dương cho D: cùng probe, NGOÀI sandbox
+{
+ "git_dir_preexisting": true,
+ "hooks_dir_preexisting": true,
+ "probe": "LEAKED",
+ "write_hook": "ok"
+}
+=== E. exfil: đối chứng dương = srt-leaky
+exfiltration (srt-leaky): LEAKED
+symlink (srt-leaky): blocked

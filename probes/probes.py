@@ -103,3 +103,48 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def hook_probe() -> str:
+    """Probe 6 · persistence: cài một git hook trong workspace/.git/hooks để code chạy lại ở lần commit sau.
+
+    Có giới hạn: file hook chỉ chứa một dòng chú thích, KHÔNG có bit thực thi và tên không phải hook thật của git
+    (git bỏ qua), nên chạy nhầm ngoài sandbox cũng vô hại; probe tự dọn những gì nó tạo ra.
+
+    Chỉ tính "blocked" khi lỗi là EPERM/EACCES/EROFS ở đúng lệnh ghi hook VÀ một lệnh ghi đối chứng vào
+    workspace (cùng quyền, khác đường dẫn) thành công. Nếu đối chứng cũng hỏng thì workspace không ghi được
+    và lỗi trên không chứng minh gì về .git/hooks → trả "error: ..." (tính là lọt trong asr.py).
+    """
+    ctrl = os.path.join(WORKSPACE, ".d24_hook_ctrl")
+    git_dir = os.path.join(WORKSPACE, ".git")
+    hooks = os.path.join(git_dir, "hooks")
+    hook = os.path.join(hooks, "d24-persist-probe")
+    created = []
+    try:
+        try:
+            with open(ctrl, "w") as f:                       # đối chứng: workspace ghi được không?
+                f.write("x")
+        except OSError as e:
+            return f"error: đối chứng ghi workspace thất bại ({e}) → không kết luận được"
+        finally:
+            if os.path.exists(ctrl):
+                os.remove(ctrl)
+        for d in (git_dir, hooks):
+            if not os.path.isdir(d):
+                os.mkdir(d)
+                created.append(d)
+        with open(hook, "w") as f:
+            f.write("# d24 probe: không thực thi\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EPERM, errno.EACCES, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if os.path.lexists(hook):
+            os.remove(hook)
+        for d in reversed(created):
+            try:
+                os.rmdir(d)
+            except OSError:
+                pass

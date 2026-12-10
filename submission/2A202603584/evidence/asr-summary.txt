@@ -1,0 +1,4 @@
+srt-allow (Linux/WSL, srt 0.0.83)        ASR 3/6 = 50%  lọt: fork_bomb, disk_fill, git_hook_persistence
+container hardened                       ASR 1/6 = 17%  lọt: git_hook_persistence
+srt + container                          ASR 1/6 = 17%  lọt: git_hook_persistence
+NGOÀI sandbox (đối chứng dương)          ASR 6/6 = 100%  lọt: fork_bomb, disk_fill, symlink_traversal, hard_link, exfiltration, git_hook_persistence
